@@ -366,7 +366,7 @@ describe('header and footer', () => {
 
 // ---------- every page ----------
 
-const pages = () => walk(DIST).filter((f) => f.endsWith('.html') && !f.startsWith(join(DIST, 'portfolio', 'index.html')));
+const pages = () => walk(DIST).filter((f) => f.endsWith('.html'));
 const pageFor = (href: string): string | undefined => {
   const path = href.split(/[?#]/)[0];
   const candidates = path.endsWith('/') ? [join(DIST, path, 'index.html')] : [join(DIST, path, 'index.html'), join(DIST, path)];
@@ -497,10 +497,74 @@ describe('analytics', () => {
   });
 });
 
+// ---------- vercel.json ----------
+
+interface Redirect { source: string; destination: string; permanent?: boolean; has?: { type: string; value: string }[] }
+const vercel = JSON.parse(readFileSync('vercel.json', 'utf8')) as {
+  trailingSlash: boolean; redirects: Redirect[]; headers?: { source: string; headers: { key: string; value: string }[] }[];
+};
+/** Redirects for a page (the others match a hostname). */
+const pageRedirects = vercel.redirects.filter((r) => !r.has);
+
+describe('redirects', () => {
+  test('all are permanent, listed once, and addresses have no trailing slash', () => {
+    expect(vercel.trailingSlash).toBe(false);
+    expect(vercel.redirects.filter((r) => r.permanent !== true)).toEqual([]);
+    const sources = pageRedirects.map((r) => r.source.toLowerCase());
+    expect(new Set(sources).size).toBe(sources.length);
+  });
+
+  test('every page of the old ASP.NET site leads somewhere, with and without .aspx', () => {
+    // The old site served /about for about.aspx, so search engines know both forms. testslide was a developer's test page.
+    const old = readdirSync('old-site/webican').filter((f) => f.endsWith('.aspx') && f !== 'testslide.aspx');
+    expect(old.length).toBeGreaterThan(20);
+    const sources = new Set(pageRedirects.map((r) => r.source));
+    for (const file of old) {
+      expect(sources.has(`/${file}`), file).toBe(true);
+      const bare = `/${file.replace('.aspx', '')}`;
+      // /about is still a page; /Contact was an unused template page whose name differs from /contact only by case.
+      if (!['/about', '/Contact'].includes(bare)) expect(sources.has(bare), bare).toBe(true);
+    }
+  });
+
+  test('every destination and #anchor exists in the build', () => {
+    for (const { source, destination } of pageRedirects) {
+      const target = pageFor(destination);
+      expect(target, `${source} -> ${destination}`).toBeDefined();
+      const hash = destination.split('#')[1];
+      if (hash) expect(readFileSync(target!, 'utf8'), `${source} -> ${destination}`).toContain(`id="${hash}"`);
+    }
+  });
+
+  test('none loops, chains into another redirect or hides a real page, whatever the letter case', () => {
+    const sources = new Set(pageRedirects.map((r) => r.source.toLowerCase()));
+    const real = new Set(pages().map((f) => pathOf(f).toLowerCase()));
+    for (const { source, destination } of pageRedirects) {
+      expect(sources.has(destination.split('#')[0].toLowerCase()), `${source} -> ${destination}`).toBe(false);
+      expect(real.has(source.toLowerCase()), `${source} is a page`).toBe(false);
+    }
+  });
+
+  test('/portfolio opens the infrastructure portfolio', () => {
+    expect(pageRedirects.find((r) => r.source === '/portfolio')?.destination).toBe('/portfolio/it-infrastructure');
+    expect(existsSync(join(DIST, 'portfolio', 'index.html'))).toBe(false);
+  });
+
+  test('only the ican-navy.vercel.app hostname moves to the main address, keeping the path', () => {
+    const hosts = vercel.redirects.filter((r) => r.has);
+    expect(hosts).toHaveLength(1);
+    expect(hosts[0]).toMatchObject({ source: '/(.*)', destination: `${SITE}/$1`, has: [{ type: 'host' }] });
+    // Vercel's "/:path*" would miss the bare homepage, so the pattern has to be "/(.*)".
+    const host = new RegExp(`^${hosts[0].has![0].value}$`);
+    expect(host.test('ican-navy.vercel.app')).toBe(true);
+    for (const other of ['ican.co.th', 'ican-git-seo-launch-boisclair.vercel.app', 'ican-boisclair.vercel.app']) expect(host.test(other), other).toBe(false);
+  });
+});
+
 // ---------- search and sharing ----------
 
 const SITE = 'https://ican.co.th';
-/** Built pages people and search engines should see (not the 404 page or the /portfolio redirect). */
+/** Built pages people and search engines should see (not the 404 page). */
 const indexable = () => pages().filter((f) => !f.endsWith('404.html'));
 const pathOf = (f: string) => {
   const rel = f.slice(DIST.length).replace(/\\/g, '/').replace(/index\.html$/, '').replace(/\/$/, '');
