@@ -1,6 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" }
+      ]
+    }
+  ],
   "redirects": [
     { "source": "/(.*)", "has": [{ "type": "host", "value": "ican-navy\\.vercel\\.app" }], "destination": "https://ican.co.th/$1", "permanent": true },
     { "source": "/portfolio", "destination": "/portfolio/it-infrastructure", "permanent": true },
