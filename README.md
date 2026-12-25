@@ -47,7 +47,13 @@ Animations switch off automatically for visitors who turn on "reduce motion", an
 
 ## Search engines
 
-The build writes `sitemap.xml` (every public page), `robots.txt`, a canonical address and sharing tags on every page, the favicon set, and Google structured data (the company on the homepage, breadcrumbs on inner pages). Missing pages show `404.html`, which most static hosts use automatically. When a page is added, add it to the list in `src/pages/sitemap.xml.ts`; a test fails if the sitemap and the built pages disagree.
+The build writes `sitemap.xml` (every public page), `robots.txt`, a canonical address and sharing tags on every page, the favicon set, and Google structured data (the company on the homepage, breadcrumbs on inner pages). Missing pages show `404.html`, which most static hosts use automatically. Each solution page also carries Service data, linked to the company. When a page is added, add it to the list in `src/pages/sitemap.xml.ts`; a test fails if the sitemap and the built pages disagree.
+
+The main address is `https://ican.co.th` (`site` in `astro.config.mjs`); Vercel redirects www to it. `vercel.json` holds the permanent redirects from the old ASP.NET pages, `/portfolio` and `ican-navy.vercel.app`, plus the security headers. They only work on Vercel, not in `npm run dev` or `npm run preview`. The build tests check that every redirect leads to a real page.
+
+## Packages
+
+Vercel installs with pnpm (`pnpm-lock.yaml`), while local development uses npm (`package-lock.json`). When a package changes, update both: `npm install`, then `npx pnpm@10 install --lockfile-only`. Patched versions of sub-dependencies are pinned in `overrides`, in both `package.json` and `pnpm-workspace.yaml`.
 
 ## Reference material (not part of the build)
 
