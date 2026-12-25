@@ -58,7 +58,23 @@ export function organizationLd(base: URL | undefined) {
 
 export function websiteLd(base: URL | undefined) {
   const url = new URL('/', base).href;
-  return { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${url}#website`, name: SITE_NAME, url, inLanguage: 'en' };
+  return { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${url}#website`, name: SITE_NAME, url, inLanguage: 'en', publisher: { '@id': `${url}#organization` } };
+}
+
+/** One solution, offered by the company. Name and url repeat the homepage's, which holds the full company details. */
+export function serviceLd(service: { name: string; description: string }, pathname: string, base: URL | undefined) {
+  const url = canonical(pathname, base);
+  const home = new URL('/', base).href;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': `${url}#service`,
+    name: service.name,
+    description: service.description,
+    url,
+    provider: { '@type': 'ProfessionalService', '@id': `${home}#organization`, name: SITE_NAME, url: home },
+    areaServed: 'TH',
+  };
 }
 
 /**

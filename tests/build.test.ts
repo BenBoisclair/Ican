@@ -561,6 +561,16 @@ describe('redirects', () => {
   });
 });
 
+test('security headers cover every page, without a Content-Security-Policy that could block hCaptcha, Web3Forms or Google Analytics', () => {
+  const all = vercel.headers?.find((h) => h.source === '/(.*)')?.headers ?? [];
+  const value = (key: string) => all.find((h) => h.key === key)?.value;
+  expect(value('X-Content-Type-Options')).toBe('nosniff');
+  expect(value('X-Frame-Options')).toBe('SAMEORIGIN');
+  expect(value('Referrer-Policy')).toBe('strict-origin-when-cross-origin');
+  expect(value('Permissions-Policy')).toContain('camera=()');
+  expect(value('Content-Security-Policy')).toBeUndefined();
+});
+
 // ---------- search and sharing ----------
 
 const SITE = 'https://ican.co.th';
@@ -571,6 +581,9 @@ const pathOf = (f: string) => {
   return rel === '' ? '/' : rel;
 };
 const meta = (html: string, key: string) => html.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`))?.[1];
+
+/** Every structured data item on a page. */
+const blocks = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).flat();
 
 describe('search and sharing', () => {
   test('every page has a canonical address and sharing tags for Facebook, LINE, LinkedIn and X', () => {
@@ -646,12 +659,12 @@ describe('search and sharing', () => {
   });
 
   test('Google structured data: the company on the homepage, breadcrumbs on inner pages', () => {
-    const blocks = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).flat();
     const home = blocks(html_());
     const org = home.find((b) => b['@type'] === 'ProfessionalService');
     expect(org).toMatchObject({ name: 'ICAN Group', foundingDate: '1999', telephone: '+6622723111', address: { postalCode: '10900', addressCountry: 'TH' } });
     expect(org.sameAs).toContain('https://www.facebook.com/ican.co.th');
     expect(existsSync(join(DIST, 'ican-logo.png'))).toBe(true);
+    expect(home.find((b) => b['@type'] === 'WebSite').publisher).toEqual({ '@id': org['@id'] });
     for (const f of indexable().filter((x) => x !== join(DIST, 'index.html'))) {
       const crumbs = blocks(readFileSync(f, 'utf8')).find((b) => b['@type'] === 'BreadcrumbList');
       expect(crumbs, f).toBeTruthy();
@@ -659,6 +672,24 @@ describe('search and sharing', () => {
       expect(items[0].item, f).toBe(`${SITE}/`);
       expect(items.at(-1).item, f).toBe(`${SITE}${pathOf(f)}`);
       expect(new Set(items.map((i: { item: string }) => i.item)).size, f).toBe(items.length);
+    }
+  });
+
+  test('Service data: one per solution page, provided by the company, with nothing the site does not say', () => {
+    const orgId = blocks(html_()).find((b) => b['@type'] === 'ProfessionalService')['@id'];
+    for (const f of indexable()) {
+      const html = readFileSync(f, 'utf8');
+      const services = blocks(html).filter((b) => b['@type'] === 'Service');
+      expect(services, f).toHaveLength(pathOf(f).startsWith('/solutions/') ? 1 : 0);
+      for (const s of services) {
+        expect(s.url, f).toBe(`${SITE}${pathOf(f)}`);
+        expect(s.name, f).toBe(text(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1]).trim());
+        expect(s.description, f).toBe(meta(html, 'description')!.replace(/&amp;/g, '&').replace(/&#39;/g, "'"));
+        expect(s.provider['@id'], f).toBe(orgId);
+      }
+      for (const b of blocks(html)) {
+        for (const key of ['aggregateRating', 'review', 'offers', 'priceRange', 'openingHours', 'openingHoursSpecification', 'geo']) expect(b, `${f}: ${key}`).not.toHaveProperty(key);
+      }
     }
   });
 });

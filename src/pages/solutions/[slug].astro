@@ -10,6 +10,7 @@ import Icon from '../../components/Icon.astro';
 import { solutions, solutionHref, type Solution, type SolutionPage } from '../../data/solutions';
 import { bestFirst, galleries, galleryHref, photos } from '../../data/portfolio';
 import { img } from '../../lib/assets';
+import { ld, serviceLd } from '../../lib/seo';
 
 export function getStaticPaths() {
   return solutions.filter((s) => s.page).map((s) => ({ params: { slug: s.slug }, props: { solution: s } }));
@@ -29,6 +30,7 @@ const others = solutions.filter((s) => s.slug !== solution.slug);
 const sharePhoto = page.image ? img(page.image) : keys[0] ? bestFirst(keys[0])[0] : undefined;
 ---
 <BaseLayout title={`${page.metaTitle} | ICAN Group`} description={page.description} image={sharePhoto} imageAlt={page.imageAlt ?? solution.title}>
+  <script type="application/ld+json" set:html={ld(serviceLd({ name: solution.title, description: page.description }, Astro.url.pathname, Astro.site))} />
   <main>
     <PageHero
       crumbs={[{ label: 'Home', href: '/' }, { label: 'Solutions', href: '/#solutions' }, { label: solution.title }]}
