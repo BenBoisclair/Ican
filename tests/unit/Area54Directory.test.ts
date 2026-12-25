@@ -11,6 +11,9 @@ const mountDir = () => mount(Area54Directory, {
 const shown = (w: VueWrapper) => w.findAll('.spot[data-shown]').map((el) => el.attributes('data-spot'));
 const isOpen = (w: VueWrapper) => w.get('.directory').attributes('data-open') !== undefined;
 
+// jsdom has no layout, so it lacks scrollIntoView, which a pin tap calls on phones.
+Element.prototype.scrollIntoView = vi.fn();
+
 describe('Area54Directory', () => {
   afterEach(() => {
     vi.useRealTimers();
