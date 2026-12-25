@@ -18,20 +18,27 @@
     "og": "node scripts/og-default.mjs"
   },
   "dependencies": {
-    "@astrojs/vue": "^7.1.6",
-    "@fontsource/ibm-plex-sans": "^5.3.0",
-    "@fontsource/ibm-plex-sans-thai": "^5.3.0",
-    "@lucide/vue": "^1.73.0",
-    "astro": "^7.4.12",
-    "vue": "^3.5.45"
+    "@astrojs/vue": "^7.1.7",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/ibm-plex-sans-thai": "^5.3.1",
+    "@lucide/vue": "^1.96.0",
+    "astro": "^7.5.3",
+    "vue": "^3.5.48"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.5",
     "@vue/test-utils": "^2.6.0",
-    "jsdom": "^31.0.1",
-    "puppeteer-core": "^25.17.0",
+    "jsdom": "^31.3.0",
+    "puppeteer-core": "^25.19.0",
     "typescript": "^5.9.3",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2",
+    "editorconfig": "^4.0.3",
+    "glob": "^15.0.12"
   }
 }
