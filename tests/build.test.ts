@@ -499,7 +499,7 @@ describe('analytics', () => {
 
 // ---------- search and sharing ----------
 
-const SITE = 'https://www.ican.co.th';
+const SITE = 'https://ican.co.th';
 /** Built pages people and search engines should see (not the 404 page or the /portfolio redirect). */
 const indexable = () => pages().filter((f) => !f.endsWith('404.html'));
 const pathOf = (f: string) => {
@@ -518,7 +518,7 @@ describe('search and sharing', () => {
       expect(meta(html, 'og:title'), f).toBe(html.match(/<title>([^<]+)<\/title>/)![1]);
       expect(meta(html, 'og:description'), f).toBe(meta(html, 'description'));
       expect(meta(html, 'og:type'), f).toBe('website');
-      expect(meta(html, 'og:image'), f).toMatch(/^https:\/\/www\.ican\.co\.th\/.+\.jpg$/);
+      expect(meta(html, 'og:image'), f).toMatch(/^https:\/\/ican\.co\.th\/.+\.jpg$/);
       expect(meta(html, 'og:image:alt'), f).toBeTruthy();
       expect(meta(html, 'twitter:card'), f).toBe('summary_large_image');
       expect(meta(html, 'twitter:image'), f).toBe(meta(html, 'og:image'));
@@ -573,6 +573,12 @@ describe('search and sharing', () => {
     const listed = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).sort();
     expect(listed).toEqual(indexable().map((f) => `${SITE}${pathOf(f)}`).sort());
     expect(readFileSync(join(DIST, 'robots.txt'), 'utf8')).toContain(`Sitemap: ${SITE}/sitemap.xml`);
+  });
+
+  test('nothing built still uses the www address, which only redirects (analytics keeps both hostnames)', () => {
+    const files = walk(DIST).filter((f) => /\.(html|xml|txt|webmanifest)$/.test(f));
+    expect(files.filter((f) => readFileSync(f, 'utf8').includes('//www.ican.co.th'))).toEqual([]);
+    expect(analytics.domains).toEqual(expect.arrayContaining(['ican.co.th', 'www.ican.co.th']));
   });
 
   test('Google structured data: the company on the homepage, breadcrumbs on inner pages', () => {

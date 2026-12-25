@@ -3,7 +3,7 @@ import { solutions } from '../data/solutions';
 import { portfolioPages } from '../data/portfolio';
 import { canonical } from '../lib/seo';
 
-/** Every public page, for search engines (submit https://www.ican.co.th/sitemap.xml in Google Search Console). */
+/** Every public page, for search engines (submit https://ican.co.th/sitemap.xml in Google Search Console). */
 export const pages = [
   '/', '/about', '/contact', '/social-responsibility',
   ...Object.values(portfolioPages).map((p) => p.href),

@@ -13,7 +13,7 @@ export const DEFAULT_SHARE = { path: '/og/ican.jpg', alt: 'ICAN Group: Your Trus
 /** The page's address without a trailing slash, matching how the site links to its pages. */
 export function canonical(pathname: string, base: URL | undefined): string {
   const clean = pathname === '/' ? '/' : pathname.replace(/\/+$/, '').replace(/\/index\.html$/, '');
-  return new URL(clean, base ?? 'https://www.ican.co.th').href;
+  return new URL(clean, base ?? 'https://ican.co.th').href;
 }
 
 /** A page photo cropped to the share shape (1200×630 or smaller), or the branded default. */
