@@ -16,7 +16,7 @@ const items = await Promise.all(shown.map(async (src, i) => ({
   {items.map((p) => (
     <li>
       <a href={p.full} data-lb data-caption={p.alt}>
-        <Image src={p.src} alt={p.alt} widths={[300, 600]} sizes={size === 'sm' ? '200px' : '(max-width: 640px) 46vw, 280px'} />
+        <Image src={p.src} alt={p.alt} widths={[300, 400, 600]} sizes={size === 'sm' ? '200px' : '(max-width: 640px) 46vw, 280px'} />
       </a>
     </li>
   ))}

@@ -16,12 +16,12 @@ import { img } from '../lib/assets';
       </a>
     </div>
     <div>
-      <h4>{site.footerHeadings.address}</h4>
+      <h2>{site.footerHeadings.address}</h2>
       <address>{site.address.map((line, i) => <Fragment>{line}{i < site.address.length - 1 && <br />}</Fragment>)}</address>
       <a class="maplink" href={site.mapsUrl} target="_blank" rel="noopener"><Icon name="map-pin" size={17} />{site.mapsLabel}</a>
     </div>
     <div>
-      <h4>{site.footerHeadings.phone}</h4>
+      <h2>{site.footerHeadings.phone}</h2>
       {site.phones.map((p) => (
         <a class="tel" href={p.tel}><Icon name={p.icon} size={17} /><span>{p.display} <small>{p.note}</small></span></a>
       ))}
@@ -38,7 +38,7 @@ import { img } from '../lib/assets';
   .wrap { display: grid; grid-template-columns: 1.2fr 1.4fr 1fr; gap: 40px; padding-top: 64px; padding-bottom: 40px; }
   .flogo :global(img) { height: 48px; width: auto; filter: brightness(0) invert(1); }
   .co { margin-top: 18px; font-weight: 600; font-size: 16px; line-height: 1.5; color: #fff; }
-  h4 { margin: 0 0 14px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; color: #7F93C4; }
+  h2 { margin: 0 0 14px; font-size: 13px; line-height: normal; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; color: #7F93C4; }
   address { font-style: normal; line-height: 1.7; font-size: 15px; }
   .maplink, .fb { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 9px 14px; border-radius: 8px; font-size: 14px; font-weight: 600; background: rgba(255, 255, 255, .08); color: #fff; transition: background .2s; }
   .maplink:hover { background: rgba(255, 255, 255, .14); }

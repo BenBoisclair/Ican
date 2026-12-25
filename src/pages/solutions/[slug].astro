@@ -65,7 +65,7 @@ const sharePhoto = page.image ? img(page.image) : keys[0] ? bestFirst(keys[0])[0
               {cards.map((c, i) => (
                 <li class="rv" style={`--d:${i * 60}ms`}>
                   <a href={c.href}>
-                    <Image src={c.cover} alt="" widths={[300, 600]} sizes="(max-width: 640px) 46vw, 230px" />
+                    <Image src={c.cover} alt="" widths={[300, 400, 600]} sizes="(max-width: 640px) 46vw, 230px" />
                     <span><strong>{c.title}</strong><small>{c.count} photos</small></span>
                   </a>
                 </li>

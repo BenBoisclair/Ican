@@ -397,6 +397,20 @@ describe('inner pages', () => {
     }
   });
 
+  test('headings start at h1 and never skip a level, descriptions are unique and every image has an alt attribute', () => {
+    const descriptions = new Set<string>();
+    for (const f of pages()) {
+      const html = readFileSync(f, 'utf8');
+      const levels = [...html.matchAll(/<h([1-6])[\s>]/g)].map((m) => Number(m[1]));
+      expect(levels[0], f).toBe(1);
+      levels.forEach((level, i) => { if (i > 0) expect(level, `${f}: heading ${i + 1}`).toBeLessThanOrEqual(levels[i - 1] + 1); });
+      const description = html.match(/<meta name="description" content="([^"]*)"/)![1];
+      expect(descriptions.has(description), `duplicate description in ${f}`).toBe(false);
+      descriptions.add(description);
+      expect([...html.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]).filter((t) => !/\salt(=|\s|>)/.test(t)), f).toEqual([]);
+    }
+  });
+
   test('every internal link on every page leads to a built page, and every #anchor to an element there', () => {
     const broken: string[] = [];
     for (const f of pages()) {

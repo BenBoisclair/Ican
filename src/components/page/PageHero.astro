@@ -39,7 +39,7 @@ const { crumbs, eyebrow, title, lead, facts = [], image, imageAlt = '', transiti
     </div>
     {image && (
       <div class="photo">
-        <Image src={img(image)} alt={imageAlt} widths={[560, 1000]} sizes="(max-width: 960px) 92vw, 500px" loading="eager" />
+        <Image src={img(image)} alt={imageAlt} widths={[560, 750, 1000]} sizes="(max-width: 960px) 92vw, 500px" loading="eager" fetchpriority="high" />
       </div>
     )}
   </div>

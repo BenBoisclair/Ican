@@ -9,7 +9,7 @@ import { why } from '../../data/home';
       <h2 class="rv" style="--d:60ms">{why.heading}</h2>
       <a class="btn btn-primary rv" style="--d:120ms" href={why.cta.href}>{why.cta.label} <Icon name="arrow-right" /></a>
       <div class="certs rv" style="--d:180ms">
-        <h4><Icon name="badge-check" size={20} />{why.certsTitle}</h4>
+        <h3><Icon name="badge-check" size={20} />{why.certsTitle}</h3>
         {why.certs.map((c) => (
           <div class="cert-row"><span class="k">{c.key}</span><span class="chips">{c.chips.map((chip) => <b>{chip}</b>)}</span></div>
         ))}
@@ -32,8 +32,8 @@ import { why } from '../../data/home';
   .grid { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: start; }
   h2 { margin: 12px 0 28px; }
   .certs { margin-top: 40px; padding: 24px; border: 1px solid var(--line); border-radius: 16px; }
-  h4 { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; margin-bottom: 16px; }
-  h4 :global(svg) { color: var(--blue); }
+  .certs h3 { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; margin: 0 0 16px; }
+  .certs h3 :global(svg) { color: var(--blue); }
   .cert-row { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid #EEF1F6; }
   .k { font-size: 12.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #7B869C; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
